@@ -152,7 +152,7 @@ def train(
     -----
     A) After the end of the last epoch, the algorithm saves two main files:
     model_raw.pt: An exact copy of the model after the end of the training process. It can be loaded directly as
-    an instance of the model using: my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    an instance of the model using: my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     training_data.pickle: A pytorch picle which contains the following keys:
     
     epochs: int
@@ -179,7 +179,7 @@ def train(
     save, each time that the validation loss is better than the previous, the following files:
     best_model_raw.pt: An exact copy of the model when it got the best validation results. It can be
     loaded directly as an instance of the model using:
-    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     best_training_data.pickle: A pytorch picle which contains the following keys:
 
     epoch: int
@@ -287,8 +287,13 @@ def train(
     if (save_dir is not None and return_best_model
             and (len(dataloaders) == 1 or
                  (dataloaders[1] is not None and len(dataloaders[1]))) > 0):
-        if os.path.exists(os.path.join(save_dir, "best_model_raw.pt")):
-            model = torch.load(os.path.join(save_dir, "best_model_raw.pt"))
+        best_path = os.path.join(save_dir, "best_training_data.pickle")
+        if os.path.exists(best_path):
+            # Restore the best weights from the state dict instead of
+            # unpickling the whole model, which torch.load refuses by
+            # default since PyTorch 2.6 (weights_only=True).
+            model.load_state_dict(
+                torch.load(best_path, weights_only=True)["model_state_dict"])
 
     return model, {
         "performance_history":
@@ -429,7 +434,7 @@ def train_checks(model, dataloaders, criterion, optimizer, configs, save_dir, re
     -----
     A) After the end of the last epoch, the algorithm saves two main files:
     model_raw.pt: An exact copy of the model after the end of the training process. It can be loaded directly as
-    an instance of the model using: my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    an instance of the model using: my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     training_data.pickle: A pytorch picle which contains the following keys:
     
     epochs: int
@@ -456,7 +461,7 @@ def train_checks(model, dataloaders, criterion, optimizer, configs, save_dir, re
     save, each time that the validation loss is better than the previous, the following files:
     best_model_raw.pt: An exact copy of the model when it got the best validation results. It can be
     loaded directly as an instance of the model using:
-    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     best_training_data.pickle: A pytorch picle which contains the following keys:
 
     epoch: int

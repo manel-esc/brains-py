@@ -128,9 +128,9 @@ class ModelTest(unittest.TestCase):
         key2 = "key2"
         key_noise = "noise"
         d = {"key1": 1}
-        self.assertEquals(self.model.get_key(d, key1), 1)
-        self.assertEquals(self.model.get_key(d, key2), "default")
-        self.assertEquals(self.model.get_key(d, key_noise),
+        self.assertEqual(self.model.get_key(d, key1), 1)
+        self.assertEqual(self.model.get_key(d, key2), "default")
+        self.assertEqual(self.model.get_key(d, key_noise),
                           {'type': "default"})
 
     # def test_set_effects(self):
@@ -142,7 +142,7 @@ class ModelTest(unittest.TestCase):
     #                            voltage_ranges="default",
     #                            output_clipping=np.array([4.0, 3.0]))
     #     print(self.model.output_clipping)
-    #     self.assertEquals(TorchUtils.format(self.model.amplification),
+    #     self.assertEqual(TorchUtils.format(self.model.amplification),
     #                       TorchUtils.format([3.0]))
     #     self.assertTrue(
     #         torch.equal(TorchUtils.format(self.model.output_clipping),
