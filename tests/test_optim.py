@@ -150,7 +150,8 @@ class OptimTest(unittest.TestCase):
 
     def test_step_val_error(self):
         """
-        ValueError: step must be greater than zero
+        A criterion pool with a different number of values than genomes
+        raises a ValueError.
         """
         with self.assertRaises(ValueError):
             optim = GeneticOptimizer(
@@ -159,13 +160,21 @@ class OptimTest(unittest.TestCase):
                 epochs=100)
             optim.step(criterion_pool=torch.tensor([1, 2, 3, 4]))
 
-        with self.assertRaises(ValueError):
-            optim = GeneticOptimizer(
-                gene_ranges=torch.tensor([[-1.2, 0.6], [-1.2, 0.6]]),
-                partition=[torch.tensor(4), torch.tensor(22)],
-                epochs=100)
-            optim.step(
-                criterion_pool=torch.randint(-100, -1, (1, 26)).squeeze())
+    def test_step_tensor_partition(self):
+        """
+        A partition given as tensors works like one given as integers, and
+        negative fitness values are valid, as only their ranking is used.
+        (Before, a partition of tensors made step fail.)
+        """
+        optim = GeneticOptimizer(
+            gene_ranges=torch.tensor([[-1.2, 0.6], [-1.2, 0.6]]),
+            partition=[torch.tensor(4), torch.tensor(22)],
+            epochs=100)
+        self.assertEqual(optim.genome_no, 26)
+        self.assertIsInstance(optim.genome_no, int)
+        pool = optim.step(
+            criterion_pool=torch.randint(-100, -1, (1, 26)).squeeze())
+        self.assertEqual(tuple(pool.shape), (26, 2))
 
     def test_step_fail(self):
         """

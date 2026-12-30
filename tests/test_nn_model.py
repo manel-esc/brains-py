@@ -172,20 +172,20 @@ class ModelTest(unittest.TestCase):
         """
         Test to generate a model with random values for D_in,
         D_out and hidden_sizes
-        If the method fails, the cpu cannot allocate enough bytes
+        Sizes start at 1, as sizes of 0 are not allowed.
         """
         threshold_electrodes = 20
         threshold_hidden_sizes = 40
         threshold_hidden_layer_no = 4
         model_structure = {
             "D_in":
-            random.randint(0, threshold_electrodes),
+            random.randint(1, threshold_electrodes),
             "D_out":
-            random.randint(0, threshold_electrodes),
+            random.randint(1, threshold_electrodes),
             "activation":
             "relu",
             "hidden_sizes": [
-                random.randint(0, threshold_hidden_sizes)
+                random.randint(1, threshold_hidden_sizes)
                 for i in range(threshold_hidden_layer_no)
             ]
         }
@@ -194,12 +194,10 @@ class ModelTest(unittest.TestCase):
             model = NeuralNetworkModel(model_structure)
             if model is not None:
                 del model
-        except (Exception):
+        except Exception as e:
             if model is not None:
                 del model
-            self.fail(
-                "Could not generate model : DefaultCPUAllocator: not enough memory"
-            )
+            self.fail(f"Could not generate model with {model_structure}: {e}")
 
     def test_init_type_dict_typeerror(self):
         """

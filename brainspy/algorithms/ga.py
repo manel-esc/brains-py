@@ -66,7 +66,8 @@ class GeneticOptimizer:
         assert (self.gene_range[:, 0] < self.gene_range[:, 1]).all(
         ), "Min control voltage ranges should be lower than max control voltage ranges."
         self.partition = partition
-        self.genome_no = sum(self.partition)
+        # int() so that partitions given as tensors also give a plain number
+        self.genome_no = int(sum(self.partition))
         self.pool = self._init_pool()
         # Parameters for crossover
         self.alpha = alpha
@@ -93,6 +94,10 @@ class GeneticOptimizer:
             performance.
         """
         assert (type(criterion_pool) == torch.Tensor)
+        if criterion_pool.numel() != self.genome_no:
+            raise ValueError(
+                f"criterion_pool should have one value per genome ({self.genome_no}), "
+                f"but it has {criterion_pool.numel()}.")
         # Sort gene pool based on fitness and copy it
         self.pool = self.pool[torch.flip(
             torch.argsort(criterion_pool), dims=[0]

@@ -12,7 +12,7 @@ from brainspy.utils.manager import (
     get_driver,
     get_algorithm,
 )
-from brainspy.processors.dnpu import DNPU
+from brainspy.processors.rnpu import RNPU
 from brainspy.processors.processor import Processor
 from brainspy.algorithms.ga import train as train_ga
 from brainspy.algorithms.gd import train as train_gd
@@ -96,7 +96,7 @@ class ManagerTest(unittest.TestCase):
         configs = self.get_default_node_configs()
         info = self.get_default_info_dict()
         node = Processor(configs, info)
-        custom_model = DNPU(node, data_input_indices=[[3, 4]])
+        custom_model = RNPU(node, data_input_indices=[[3, 4]])
         configs["optimizer"] = "genetic"
         configs["partition"] = [4, 22]
         configs["epochs"] = 1000
@@ -110,7 +110,7 @@ class ManagerTest(unittest.TestCase):
         configs = self.get_default_node_configs()
         info = self.get_default_info_dict()
         node = Processor(configs, info)
-        custom_model = DNPU(node, data_input_indices=[[3, 4]])
+        custom_model = RNPU(node, data_input_indices=[[3, 4]])
         configs["optimizer"] = "adam"
         configs["partition"] = [4, 22]
         configs["epochs"] = 1000
@@ -120,7 +120,7 @@ class ManagerTest(unittest.TestCase):
     def test_get_genetic_optimizer_wrong_model(self):
         """
         AttributeError is raised if a genetic optimizer is called with the incorrect model
-        A DNPU instance has to be provided if the configs contain only partition and epochs
+        A RNPU instance has to be provided if the configs contain only partition and epochs
         """
         model = torch.nn.Linear(1, 1)
         configs = {}

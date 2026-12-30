@@ -94,7 +94,7 @@ class PerceptronDataset(Dataset):
 
         # Normalise inputs
         assert len(
-            inputs) > 10, "Not enough data, at least 10 points are required."
+            inputs) >= 10, "Not enough data, at least 10 points are required."
         assert not torch.isnan(inputs).any(), "NaN values detected."
         if device is None:
             self.inputs = inputs.to(dtype=torch.get_default_dtype())

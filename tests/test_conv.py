@@ -52,7 +52,7 @@ class ConvTest(unittest.TestCase):
 
     def test_init(self):
         try:
-            c = conv.DNPUConv2d(
+            c = conv.RNPUConv2d(
                 self.node,
                 data_input_indices=self.input_indices,
                 in_channels=torch.randint(1, 20, (1, 1)).detach().cpu().item(),
@@ -60,11 +60,11 @@ class ConvTest(unittest.TestCase):
                                            (1, 1)).detach().cpu().item(),
                 kernel_size=3)
         except Exception:
-            self.fail('Unable to initialise 3x3 DNPUConv')
+            self.fail('Unable to initialise 3x3 RNPUConv')
         del c
 
         try:
-            c = conv.DNPUConv2d(
+            c = conv.RNPUConv2d(
                 Processor(self.configs, self.info),
                 data_input_indices=self.input_indices,
                 in_channels=torch.randint(1, 20, (1, 1)).detach().cpu().item(),
@@ -72,11 +72,11 @@ class ConvTest(unittest.TestCase):
                                            (1, 1)).detach().cpu().item(),
                 kernel_size=3)
         except Exception:
-            self.fail('Unable to initialise 3x3 DNPUConv from dict')
+            self.fail('Unable to initialise 3x3 RNPUConv from dict')
         del c
 
         try:
-            c = conv.DNPUConv2d(
+            c = conv.RNPUConv2d(
                 self.node,
                 data_input_indices=[[2, 3, 4, 5, 6]] * 5,
                 in_channels=torch.randint(1, 20, (1, 1)).detach().cpu().item(),
@@ -84,7 +84,7 @@ class ConvTest(unittest.TestCase):
                                            (1, 1)).detach().cpu().item(),
                 kernel_size=5)
         except Exception:
-            self.fail('Unable to initialise 5x5 DNPUConv')
+            self.fail('Unable to initialise 5x5 RNPUConv')
         del c
 
     def test_conv(self):
@@ -114,7 +114,7 @@ class ConvTest(unittest.TestCase):
         res1 = orig_conv(x)
         del orig_conv
         c = TorchUtils.format(
-            conv.DNPUConv2d(self.node,
+            conv.RNPUConv2d(self.node,
                             data_input_indices=data_input_indices,
                             in_channels=in_channels,
                             out_channels=out_channels,
@@ -136,7 +136,7 @@ class ConvTest(unittest.TestCase):
         x = TorchUtils.format(torch.rand((batch_size, in_channels, 12, 12)))
 
         c = TorchUtils.format(
-                conv.DNPUConv2d(self.node,
+                conv.RNPUConv2d(self.node,
                                 data_input_indices=data_input_indices,
                                 in_channels=in_channels,
                                 out_channels=out_channels,
@@ -147,7 +147,7 @@ class ConvTest(unittest.TestCase):
 
             # input_indices = [[2, 3, 4]] * 3
             # c = TorchUtils.format(
-            #     conv.DNPUConv2d(self.node,
+            #     conv.RNPUConv2d(self.node,
             #                     data_input_indices=input_indices,
             #                     in_channels=in_channels,
             #                     out_channels=out_channels,
@@ -159,7 +159,7 @@ class ConvTest(unittest.TestCase):
             # del c
             # input_indices = [[0, 3, 4]] * 3
             # c = TorchUtils.format(
-            #     conv.DNPUConv2d(self.node,
+            #     conv.RNPUConv2d(self.node,
             #                     data_input_indices=input_indices,
             #                     in_channels=in_channels,
             #                     out_channels=out_channels,
