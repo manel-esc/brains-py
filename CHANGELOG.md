@@ -18,6 +18,7 @@ Changes in this fork compared with the [official distribution](https://github.co
 
 ### Cleanup
 - Removed the code paths for PyTorch older than 1.11 in `RNPU`, which can no longer run since PyTorch >= 2.6 is required. This also removes a PyTorch deprecation warning (`x.T` on tensors that are not 2D).
+- `tests/test_nn_model.py::test_init_random` failed at random (about one run in four), as it could pick sizes of 0, which are not allowed. Its error message wrongly blamed a lack of memory. It now picks sizes from 1, and the error message shows the real cause.
 - The tests now use the new names (`RNPU`, `RNPUBatchNorm`, `RNPUConv2d`). `tests/test_dnpu.py` is now `tests/test_rnpu.py`. The old names are still tested in `tests/test_rnpu_sizes.py`.
 
 ### Fixes in the genetic algorithm
