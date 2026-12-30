@@ -1,6 +1,6 @@
 """This package contains the files necessary for handling the hardware processors within the 
 main Processor class. It is composed of a driver instance, which is a connection (for a single, 
-or multiple hardware DNPUs) with one of the following National Instruments 
+or multiple hardware RNPUs) with one of the following National Instruments 
 measurement devices, which are children of the NationalInstrumentsSetup 
 class (CDAQ-to-NiDAQ or CDAQ-to-CDAQ). The HardwareProcessor module expects 
 that the input data has already been plateaued, and creates (and removes) 

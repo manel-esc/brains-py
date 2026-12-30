@@ -61,7 +61,7 @@ def get_optimizer(model: object, configs: dict):
 
     Parameters
     ----------
-    Model (nn.Module object): An nn.Module object which can also be a DNPU, Processor or
+    Model (nn.Module object): An nn.Module object which can also be a RNPU, Processor or
     a SurrogateModel. On the gradient descent, it is required to gather the learnable
     parameters from the model. On the genetic algorithm, it is required to gather the
     control ranges.
@@ -94,7 +94,7 @@ def get_optimizer(model: object, configs: dict):
     >>>            "partition": [4,22],
     >>>            "epochs": 100}
 
-    >>> model = CustomDNPUModel()
+    >>> model = CustomRNPUModel()
 
     >>> optimizer = get_optimizer(model,configs)
 
@@ -135,7 +135,7 @@ def get_adam(model: object, configs: dict = {}):
     Parameters
     ----------
     model : torch.nn.Module
-        A Module object which can be a DNPU,Processor or a SurrogateModel
+        A Module object which can be a RNPU,Processor or a SurrogateModel
         object.
     configs: dict
         Configurations of the adam optimizer. The configurations do not require to have
@@ -250,7 +250,7 @@ def get_driver(configs: dict):
     the control voltage ranges, the amplification of the device and relevant
     noise simulations that it may have.
     
-    2. Hardware Processor - It establishes a connection (for a single, or multiple hardware DNPUs)
+    2. Hardware Processor - It establishes a connection (for a single, or multiple hardware RNPUs)
     with one of the following National Instruments measurement devices.
     * CDAQ-to-NiDAQ
     * CDAQ-to-CDAQ

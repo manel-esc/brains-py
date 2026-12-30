@@ -1,15 +1,16 @@
 """
-File for applying a convolution layer using DNPU based kernels.
+File for applying a convolution layer using RNPU based kernels.
 """
+import warnings
 import torch
 
 from brainspy.processors.processor import Processor
-from brainspy.processors.dnpu import DNPU
+from brainspy.processors.rnpu import RNPU
 
 
-class DNPUConv2d(DNPU):
+class RNPUConv2d(RNPU):
     """
-    A child of brainspy.processors.dnpu.DNPU class that performs a convolution operation with DNPUs.
+    A child of brainspy.processors.rnpu.RNPU class that performs a convolution operation with RNPUs.
 
     More information about the convolution operation can be found in:
     https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html?highlight=conv#torch.nn.Conv2d
@@ -25,28 +26,28 @@ class DNPUConv2d(DNPU):
                  padding: int = 0,
                  forward_pass_type: str = 'vec'):
         """
-        Applies a conv2d operation with time multiplexing on a core DNPU processor.
+        Applies a conv2d operation with time multiplexing on a core RNPU processor.
 
         Parameters
         ----------
         processor : brainspy.processors.processor.Processor
-            An instance of a Processor, which can hold a DNPU model or a driver connection to the
-            DNPU hardware.
+            An instance of a Processor, which can hold a RNPU model or a driver connection to the
+            RNPU hardware.
 
         data_input_indices: list
             Specifies which electrodes are going to be used for inputing data. The reminder of the
             activation electrodes will be automatically selected as control electrodes. The list
-            should have the following shape (dnpu_node_no,data_input_electrode_no). The minimum
-            dnpu_node_no should be 1, e.g., data_input_indices = [[1,2]]. When specifying more than
-            one dnpu node in the list, the module will simulate, in time-multiplexing,
-            as if there was a layer of DNPU devices. Fore example, for an 8 electrode DNPU device
+            should have the following shape (rnpu_node_no,data_input_electrode_no). The minimum
+            rnpu_node_no should be 1, e.g., data_input_indices = [[1,2]]. When specifying more than
+            one rnpu node in the list, the module will simulate, in time-multiplexing,
+            as if there was a layer of RNPU devices. Fore example, for an 8 electrode RNPU device
             with a single readout electrode and 7 activation electrodes, when
-            data_input_indices = [[1,2],[1,3],[3,4]], it will be considered that there are 3 DNPU
-            devices, where the first DNPU device will use the data input electrodes
-            1 and 2, the second DNPU device will use data input electrodes 1 and 3 and the third
-            DNPU device will use data input electrodes 3 and 4. Also, the first DNPU device will
-            have electrodes 0, 3, 4, 5, and 6 defined as control electrodes. The second DNPU device
-            will have electrodes 0,2,4,5, and 6 defined as control electrodes. The third DNPU device
+            data_input_indices = [[1,2],[1,3],[3,4]], it will be considered that there are 3 RNPU
+            devices, where the first RNPU device will use the data input electrodes
+            1 and 2, the second RNPU device will use data input electrodes 1 and 3 and the third
+            RNPU device will use data input electrodes 3 and 4. Also, the first RNPU device will
+            have electrodes 0, 3, 4, 5, and 6 defined as control electrodes. The second RNPU device
+            will have electrodes 0,2,4,5, and 6 defined as control electrodes. The third RNPU device
             will have electrodes 0,1,2,5, and 6 defined as control electrodes. More information
             about what activation, readout, data input and control electrodes are can be found at
             the wiki: https://github.com/BraiNEdarwin/brains-py/wiki/A.-Introduction
@@ -55,7 +56,7 @@ class DNPUConv2d(DNPU):
             Number of channels in the input image.
 
         out_channels : int
-            Number of channels produced by the DNPU convolution.
+            Number of channels produced by the RNPU convolution.
 
         kernel_size : int or tuple
             Size of the convolving kernel.
@@ -70,9 +71,14 @@ class DNPUConv2d(DNPU):
             Spacing between kernel elements. Default: 1
 
         """
-        super(DNPUConv2d, self).__init__(processor,
+        super(RNPUConv2d, self).__init__(processor,
                                          data_input_indices,
                                          forward_pass_type=forward_pass_type)
+        if self.get_readout_electrode_no() != 1:
+            raise NotImplementedError(
+                "RNPUConv2d does not support more than one readout electrode yet "
+                f"(the processor has {self.get_readout_electrode_no()}). "
+                "Use RNPU instead.")
         assert type(in_channels) is int, 'in_channels should be integer'
         assert type(out_channels) is int, 'out_channels should be integer'
         assert type(
@@ -82,7 +88,7 @@ class DNPUConv2d(DNPU):
         assert type(padding) is int, 'in_channels should be integer'
         assert (
             torch.tensor(data_input_indices).numel() == kernel_size**2
-        ), "Data input indices should be defined as mapping a single kernel. E.g., for a 3x3 convolution you need 9 data input indices, represented as (dnpu_node_no=3, data_input_no_per_dnpu_node=3)."
+        ), "Data input indices should be defined as mapping a single kernel. E.g., for a 3x3 convolution you need 9 data input indices, represented as (rnpu_node_no=3, data_input_no_per_rnpu_node=3)."
         self.raw_inputs_list = data_input_indices  # data_input_indices TO BE REMOVED!
         self.in_channels = in_channels
         self.out_channels = out_channels
@@ -132,7 +138,7 @@ class DNPUConv2d(DNPU):
         """
         Adds a linear transformation required to convert the input into the input electrode
         voltage ranges. It automatically calculates the input electrode voltage ranges for a
-        particular DNPU according to the voltage ranges it was trained with. It is used typically
+        particular RNPU according to the voltage ranges it was trained with. It is used typically
         to perform a current to voltage transformation, but it can also be applied for transforming
         the raw values from a dataset into voltages. The application of the input transformation
         occurs when the data has been reshaped into
@@ -150,7 +156,7 @@ class DNPUConv2d(DNPU):
             In this case, the list has to be specified with the same shape as the input_range
             variable of the class. This can be obtained by calling the get_input_ranges method.
         """
-        super(DNPUConv2d, self).add_input_transform(input_range, strict=strict)
+        super(RNPUConv2d, self).add_input_transform(input_range, strict=strict)
         # Possible improvement, calculate the expected window size and expand it before
         # the forward pass to have it pre-computed
 
@@ -173,7 +179,7 @@ class DNPUConv2d(DNPU):
         """
         It extracts sliding local blocks from a batched input tensor. Then, it reshapes the
         input in a vectorised way, so that the input has the following a shape of
-        (batch_size, dnpu_electrode_no). It applies batch norm and/or a linear transformation
+        (batch_size, rnpu_electrode_no). It applies batch norm and/or a linear transformation
         if these are added by calling add_input_transform after the
         initialisation of this module. These call only needs to happen once.
 
@@ -195,16 +201,16 @@ class DNPUConv2d(DNPU):
         x = x.transpose(1, 2)
 
         # Reshape as: [Batch_size, window_no, in_chanels, node_no, input_electrode_no],
-        # where node_no is the number of DNPUs
+        # where node_no is the number of RNPUs
         x = x.reshape(x.shape[0], x.shape[1], self.in_channels,
                       self.get_node_no(), self.get_data_input_electrode_no())
 
         if self.input_transform:
             x = self._apply_input_transform(x)
 
-        # Repeat info that will be used for each DNPU kernel
+        # Repeat info that will be used for each RNPU kernel
         # Shape as: [Batch_size, window_no, in_chanels, out_channels, node_no, input_electrode_no],
-        # where node_no is the number of DNPUs.
+        # where node_no is the number of RNPUs.
         x = x.unsqueeze(3).expand(x.shape[0], x.shape[1], x.shape[2],
                                   self.out_channels, x.shape[3], x.shape[4])
 
@@ -212,7 +218,7 @@ class DNPUConv2d(DNPU):
 
     def _apply_input_transform(self, x):
         """
-        Applies the input transformation before sending the data into the DNPU convolution.
+        Applies the input transformation before sending the data into the RNPU convolution.
         It is only applied if an external call to add_input_transform has been done after
         the initialisation of the module. It is applied after the data has been reshaped into
         [Batch_size, window_no, in_chanels, node_no, input_electrode_no].
@@ -255,7 +261,7 @@ class DNPUConv2d(DNPU):
             A tensor with the input data and control voltage data to be fed
             through the activation electrodes, ordered according to the configurations
             of the indices for the data input and control voltage inputs to the
-            DNPU convolution architecture. The data is given with a shape of:
+            RNPU convolution architecture. The data is given with a shape of:
             (batch_size,electrode_no).
 
         original_data_dim: torch.Size
@@ -294,7 +300,7 @@ class DNPUConv2d(DNPU):
         and to make the output have the same data shape as it would from outside a covolution.
 
         The postprocessing sums the values from the input kernel dimensions, and then applies
-        either a sum or a linear operation to combine the outputs of the DNPU Convolution module.
+        either a sum or a linear operation to combine the outputs of the RNPU Convolution module.
 
         Parameters
         ----------
@@ -302,7 +308,7 @@ class DNPUConv2d(DNPU):
             A tensor with the input data and control voltage data to be fed
             through the activation electrodes, ordered according to the configurations
             of the indices for the data input and control voltage inputs to the
-            DNPU convolution architecture. The data is given with a shape of:
+            RNPU convolution architecture. The data is given with a shape of:
             (batch_size,electrode_no).
 
         data_dim: torch.Shape
@@ -356,3 +362,18 @@ class DNPUConv2d(DNPU):
         x = self.postprocess(x, original_data_dim, output_dim)
 
         return x
+
+
+class DNPUConv2d(RNPUConv2d):
+    """
+    Deprecated alias of RNPUConv2d. It behaves exactly like RNPUConv2d, but shows a warning
+    when it is created.
+    """
+    def __init__(self, *args, **kwargs):
+        warnings.warn(
+            "DNPUConv2d has been renamed to RNPUConv2d. "
+            "DNPUConv2d will be removed in a future version.",
+            FutureWarning,
+            stacklevel=2,
+        )
+        super().__init__(*args, **kwargs)

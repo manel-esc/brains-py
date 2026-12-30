@@ -1,6 +1,6 @@
 """
-File containing the gradient descent algorithm methods adapted for DNPU classes and
-custom torch.nn.Module children custom classes that contain DNPU classes or DNPU based
+File containing the gradient descent algorithm methods adapted for RNPU classes and
+custom torch.nn.Module children custom classes that contain RNPU classes or RNPU based
 modules from brainspy.processors.modules.
 """
 import os
@@ -30,11 +30,11 @@ def train(
     ----------
     model : torch.nn.Module
         The model to be trained. It should be an instance of a torch.nn.Module. It can be a
-        Processor, representing a hardware DNPU or a DNPU model, but it also can be a model that
+        Processor, representing a hardware RNPU or a RNPU model, but it also can be a model that
         contains different more complex architectures using several processors.
 
         Note that the model can be a custom model (child of torch.nn.Module) containing multiple 
-        DNPU instances, but the model cannot be an instance of SurrogateModel or 
+        RNPU instances, but the model cannot be an instance of SurrogateModel or 
         HardwareProcessor. If the model is a custom model, it should have the following methods
         implemented:
 
@@ -53,16 +53,16 @@ def train(
         result from the custom method regularizer will be added to the loss function. It is used 
         to add a penalisation to the loss function when found control voltages are outside the 
         control electrode ranges. The developer should decide how this value will be computed. 
-        Each DNPU class contains a regularizer method that returns how much the current control
-        voltages of the DNPU are outside from the control electrode ranges. In a custom model, the
+        Each RNPU class contains a regularizer method that returns how much the current control
+        voltages of the RNPU are outside from the control electrode ranges. In a custom model, the
         custom regularizer function can be composed by calling the regularizer function of instantiated
-        DNPUs. The custom regularizer method of a custom model only needs to be implemented if 
+        RNPUs. The custom regularizer method of a custom model only needs to be implemented if 
         constraint_control_voltages = "regul" in the configs. An example can be 
-        found at: brainspy.processors.dnpu, inside the class DNPU.
+        found at: brainspy.processors.rnpu, inside the class RNPU.
 
         constraint_weights : When the constraint_control_voltages parameter is set to "clip", the 
         trainer will call this function to clip the current control voltages, if they are outside from
-        the control electrode ranges to which they correspond. Each DNPU class contains a clip method 
+        the control electrode ranges to which they correspond. Each RNPU class contains a clip method 
         (constraint_control_voltages) that clips current control voltage electrodes in this way.
         This method only needs to be implemented in a custom model if 
         constraint_control_voltages = "clip" in the configs.
@@ -107,13 +107,13 @@ def train(
         cases, slightly outside of the control voltage ranges. In order to be
         used, it also requires that the model has a method called
         'regularizer' which controls that penalty. An example can be found at:
-        brainspy.processors.dnpu, inside the class DNPU, method regularizer.
+        brainspy.processors.rnpu, inside the class RNPU, method regularizer.
 
         2. 'clip' : It applies clipping after the backward pass and optimiser step. It
         enforces that the control voltage ranges will not be outside the
         ranges in which the model was trained. In order to use it, the model
         should have a method called 'constraint_weights'. An example can be
-        found at: brainspy.processors.dnpu, inside the class DNPU, method
+        found at: brainspy.processors.rnpu, inside the class RNPU, method
         constraint_weights.
 
     logger: logging (optional)
@@ -312,11 +312,11 @@ def train_checks(model, dataloaders, criterion, optimizer, configs, save_dir, re
     ----------
     model : torch.nn.Module
         The model to be trained. It should be an instance of a torch.nn.Module. It can be a
-        Processor, representing a hardware DNPU or a DNPU model, but it also can be a model that
+        Processor, representing a hardware RNPU or a RNPU model, but it also can be a model that
         contains different more complex architectures using several processors.
 
         Note that the model can be a custom model (child of torch.nn.Module) containing multiple 
-        DNPU instances, but the model cannot be an instance of SurrogateModel or 
+        RNPU instances, but the model cannot be an instance of SurrogateModel or 
         HardwareProcessor. If the model is a custom model, it should have the following methods
         implemented:
 
@@ -335,16 +335,16 @@ def train_checks(model, dataloaders, criterion, optimizer, configs, save_dir, re
         result from the custom method regularizer will be added to the loss function. It is used 
         to add a penalisation to the loss function when found control voltages are outside the 
         control electrode ranges. The developer should decide how this value will be computed. 
-        Each DNPU class contains a regularizer method that returns how much the current control
-        voltages of the DNPU are outside from the control electrode ranges. In a custom model, the
+        Each RNPU class contains a regularizer method that returns how much the current control
+        voltages of the RNPU are outside from the control electrode ranges. In a custom model, the
         custom regularizer function can be composed by calling the regularizer function of instantiated
-        DNPUs. The custom regularizer method of a custom model only needs to be implemented if 
+        RNPUs. The custom regularizer method of a custom model only needs to be implemented if 
         constraint_control_voltages = "regul" in the configs. An example can be 
-        found at: brainspy.processors.dnpu, inside the class DNPU.
+        found at: brainspy.processors.rnpu, inside the class RNPU.
 
         constraint_weights : When the constraint_control_voltages parameter is set to "clip", the 
         trainer will call this function to clip the current control voltages, if they are outside from
-        the control electrode ranges to which they correspond. Each DNPU class contains a clip method 
+        the control electrode ranges to which they correspond. Each RNPU class contains a clip method 
         (constraint_control_voltages) that clips current control voltage electrodes in this way.
         This method only needs to be implemented in a custom model if 
         constraint_control_voltages = "clip" in the configs.
@@ -389,13 +389,13 @@ def train_checks(model, dataloaders, criterion, optimizer, configs, save_dir, re
         cases, slightly outside of the control voltage ranges. In order to be
         used, it also requires that the model has a method called
         'regularizer' which controls that penalty. An example can be found at:
-        brainspy.processors.dnpu, inside the class DNPU, method regularizer.
+        brainspy.processors.rnpu, inside the class RNPU, method regularizer.
 
         2. 'clip' : It applies clipping after the backward pass and optimiser step. It
         enforces that the control voltage ranges will not be outside the
         ranges in which the model was trained. In order to use it, the model
         should have a method called 'constraint_weights'. An example can be
-        found at: brainspy.processors.dnpu, inside the class DNPU, method
+        found at: brainspy.processors.rnpu, inside the class RNPU, method
         constraint_weights.
 
     logger: logging (optional)
@@ -545,7 +545,7 @@ def default_train_step(model,
     ----------
     model : torch.nn.Module
         The model to be trained. It should be an instance of a torch.nn.Module. It can be a
-        Processor, representing a hardware DNPU or a DNPU model, but it also can be a model that
+        Processor, representing a hardware RNPU or a RNPU model, but it also can be a model that
         contains different more complex architectures using several processors. Refer to the
         documentation of the train function above for more inforamtion about defining a model.
     epoch : int
@@ -587,12 +587,12 @@ def default_train_step(model,
         cases, slightly outside of the control voltage ranges. In order to be
         used, it also requires that the model has a method called
         'regularizer' which controls that penalty. An example can be found at:
-        brainspy.processors.dnpu, inside the class DNPU, method regularizer.
+        brainspy.processors.rnpu, inside the class RNPU, method regularizer.
         2. 'clip' : It applies clipping after the backward pass and optimiser step. It
         enforces that the control voltage ranges will not be outside the
         ranges in which the model was trained. In order to use it, the model
         should have a method called 'constraint_weights'. An example can be
-        found at: brainspy.processors.dnpu, inside the class DNPU, method
+        found at: brainspy.processors.rnpu, inside the class RNPU, method
         constraint_weights.
 
     Returns
@@ -677,7 +677,7 @@ def default_val_step(epoch, model, dataloader, criterion, logger=None):
         Number of passes through the entire training dataset.
     model : torch.nn.Module
         The model to be trained. It should be an instance of a torch.nn.Module. It can be a
-        Processor, representing a hardware DNPU or a DNPU model, but it also can be a model that
+        Processor, representing a hardware RNPU or a RNPU model, but it also can be a model that
         contains different more complex architectures using several processors.Refer to the
         documentation of the train function above for more inforamtion about defining a model.
     dataloader : torch.utils.data.Dataloader

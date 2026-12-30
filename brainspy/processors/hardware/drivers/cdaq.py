@@ -11,7 +11,7 @@ from brainspy.processors.hardware.drivers.ni.setup import (
 
 class CDAQtoCDAQ(NationalInstrumentsSetup):
     """
-    Class to establish a connection (for a single, or multiple hardware DNPUs) with the
+    Class to establish a connection (for a single, or multiple hardware RNPUs) with the
     CDAQ-to-CDAQ national instrument.
     """
 
@@ -67,7 +67,7 @@ class CDAQtoCDAQ(NationalInstrumentsSetup):
             Input data matrix to be sent to the device.
             The data should have a shape of: (device_input_channel_no, data_point_no)
             Where device_input_channel_no is typically the number of activation
-            electrodes of the DNPU.
+            electrodes of the RNPU.
 
         Returns
         -------

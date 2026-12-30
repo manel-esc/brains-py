@@ -1,6 +1,6 @@
 """
 File containing the genetic algorithm methods and the optimizer class for
-training a single DNPU.
+training a single RNPU.
 """
 import os
 import torch
@@ -18,7 +18,7 @@ from torch.distributions.uniform import Uniform as uniform
 
 class GeneticOptimizer:
     """
-    A class for implementing a genetic algorithm optimisation solution for training DNPUs on and
+    A class for implementing a genetic algorithm optimisation solution for training RNPUs on and
     off chip, in a way that resembles a PyTorch optimizer.
     """
     def __init__(self,
@@ -402,7 +402,7 @@ def train(model: torch.nn.Module,
           save_dir: str = None,
           average_plateaus: bool = False):
     """
-    Main training loop for the genetic algorithm. It supports training a single DNPU hardware
+    Main training loop for the genetic algorithm. It supports training a single RNPU hardware
     device on both on and off chip flavours. It only supports using a training dataset (not a
     validation one). More information on what a genetic algorithm is can be found at:
     https://towardsdatascience.com/introduction-to-genetic-algorithms-including-example-code-e396e98d8bf3
@@ -411,7 +411,7 @@ def train(model: torch.nn.Module,
     ----------
     model : torch.nn.Module
         Model to be trained. Note that the model cannot be an instance of SurrogateModel, 
-        HardwareProcessor or Processor, it can only consist of 1 DNPU instance.
+        HardwareProcessor or Processor, it can only consist of 1 RNPU instance.
     dataloaders : list
         A list containing a single PyTorch Dataloader containing the training dataset.
         More information about dataloaders can be found at:
@@ -643,7 +643,7 @@ def evaluate_population(inputs: torch.Tensor, targets: torch.Tensor,
                         pool: torch.Tensor, model: torch.nn.Module, criterion):
     """
     Given a particular genome pool, containing all possible control voltage solutions of a genetic
-    algorithm, it evaluates on the DNPU model/hardware the fitness for those solutions.
+    algorithm, it evaluates on the RNPU model/hardware the fitness for those solutions.
 
     Parameters
     ----------
@@ -656,7 +656,7 @@ def evaluate_population(inputs: torch.Tensor, targets: torch.Tensor,
         shape of (pool_size, control_electrode_no).
     model : torch.nn.Module
         Model against which all the solutions will be measured. It can be a Processor, representing
-        either a hardware DNPU or a DNPU surrogate model. Refer to the documentation of the train
+        either a hardware RNPU or a RNPU surrogate model. Refer to the documentation of the train
         function (above) to see how a model can be defined.
     criterion : <method>
                 Fitness function that will be used to train the model.
