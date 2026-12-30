@@ -18,6 +18,8 @@ Changes in this fork compared with the [official distribution](https://github.co
 
 ### Cleanup
 - Removed the code paths for PyTorch older than 1.11 in `RNPU`, which can no longer run since PyTorch >= 2.6 is required. This also removes a PyTorch deprecation warning (`x.T` on tensors that are not 2D).
+- The accuracy dataset (`brainspy.utils.performance.data`) refused exactly 10 points, although its message says at least 10 are required. It now accepts 10. This also made `tests/test_accuracy.py` fail at random when it picked 10 points.
+- `tests/test_data.py::test_get_data_batch_size` could pick a batch size of 0, which is not allowed, and then fail at random. It now picks from 1.
 - `tests/test_nn_model.py::test_init_random` failed at random (about one run in four), as it could pick sizes of 0, which are not allowed. Its error message wrongly blamed a lack of memory. It now picks sizes from 1, and the error message shows the real cause.
 - The tests now use the new names (`RNPU`, `RNPUBatchNorm`, `RNPUConv2d`). `tests/test_dnpu.py` is now `tests/test_rnpu.py`. The old names are still tested in `tests/test_rnpu_sizes.py`.
 

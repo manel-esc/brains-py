@@ -115,7 +115,7 @@ class Data_Test(unittest.TestCase):
         results["targets"] = TorchUtils.format(torch.rand(1000))
         results["norm_inputs"] = zscore_norm(results["inputs"])
         try:
-            get_data(results, batch_size=random.randint(0, 1000))
+            get_data(results, batch_size=random.randint(1, 1000))
         except (Exception):
             self.fail(
                 "Could not get data from the Perceptron Dataloader with this batch size"
