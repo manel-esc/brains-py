@@ -325,23 +325,16 @@ class RNPU(nn.Module):
         model.constraint_weights()
         [...]
         """
-        if torch.__version__ >= '1.11.0':
-            max_ranges = self.get_control_ranges().permute(
-                *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))[1]
-            max_ranges = max_ranges.permute(
-                *torch.arange(max_ranges.ndim - 1, -1, -1))
-            min_ranges = self.get_control_ranges().permute(
-                *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))[0]
-            min_ranges = min_ranges.permute(
-                *torch.arange(min_ranges.ndim - 1, -1, -1))
-            self.control_voltages.data = torch.max(
-                torch.min(self.control_voltages, max_ranges), min_ranges)
-
-        else:
-            self.control_voltages.data = torch.max(
-                torch.min(self.control_voltages,
-                          self.get_control_ranges().T[1].T),
-                self.get_control_ranges().T[0].T)
+        max_ranges = self.get_control_ranges().permute(
+            *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))[1]
+        max_ranges = max_ranges.permute(
+            *torch.arange(max_ranges.ndim - 1, -1, -1))
+        min_ranges = self.get_control_ranges().permute(
+            *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))[0]
+        min_ranges = min_ranges.permute(
+            *torch.arange(min_ranges.ndim - 1, -1, -1))
+        self.control_voltages.data = torch.max(
+            torch.min(self.control_voltages, max_ranges), min_ranges)
 
     # Returns a random single value of a control voltage within a specified range.
     # Control voltage range = [min,max]
@@ -362,25 +355,17 @@ class RNPU(nn.Module):
         [...]
         """
 
-        if torch.__version__ >= '1.11.0':
-            random_voltages = torch.rand(self.control_indices.shape,
-                                         device=self.control_ranges.device)
-            random_voltages = random_voltages.permute(
-                *torch.arange(random_voltages.ndim - 1, -1, -1))
-            range_base = self.control_ranges.permute(
-                *torch.arange(self.control_ranges.ndim - 1, -1, -1))[0]
-            range_size = (self.control_ranges.permute(
-                *torch.arange(self.control_ranges.ndim - 1, -1, -1))[1] -
-                          range_base)
-            result = ((range_size * random_voltages) + range_base)
-            result = result.permute(*torch.arange(result.ndim - 1, -1, -1))
-
-        else:
-            random_voltages = torch.rand(self.control_indices.shape,
-                                         device=self.control_ranges.device).T
-            range_base = self.control_ranges.T[0]
-            range_size = (self.control_ranges.T[1] - range_base)
-            result = ((range_size * random_voltages) + range_base).T
+        random_voltages = torch.rand(self.control_indices.shape,
+                                     device=self.control_ranges.device)
+        random_voltages = random_voltages.permute(
+            *torch.arange(random_voltages.ndim - 1, -1, -1))
+        range_base = self.control_ranges.permute(
+            *torch.arange(self.control_ranges.ndim - 1, -1, -1))[0]
+        range_size = (self.control_ranges.permute(
+            *torch.arange(self.control_ranges.ndim - 1, -1, -1))[1] -
+                      range_base)
+        result = ((range_size * random_voltages) + range_base)
+        result = result.permute(*torch.arange(result.ndim - 1, -1, -1))
         return result
 
     def _init_learnable_parameters(self):
@@ -599,22 +584,17 @@ class RNPU(nn.Module):
             input_range = input_range.expand_as(
                 self.data_input_ranges).detach().clone()
         self.register_buffer("raw_input_range", input_range.detach().clone())
-        if torch.__version__ >= '1.11.0':
-            scale, offset = get_linear_transform_constants(
-                self.data_input_ranges.permute(
-                    *torch.arange(self.data_input_ranges.ndim -
-                                  1, -1, -1))[0].T,
-                self.data_input_ranges.permute(
-                    *torch.arange(self.data_input_ranges.ndim -
-                                  1, -1, -1))[1].T,
-                input_range.permute(*torch.arange(input_range.ndim -
-                                                  1, -1, -1))[0].T,
-                input_range.permute(*torch.arange(input_range.ndim -
-                                                  1, -1, -1))[1].T)
-        else:
-            scale, offset = get_linear_transform_constants(
-                self.data_input_ranges.T[0].T, self.data_input_ranges.T[1].T,
-                input_range.T[0].T, input_range.T[1].T)
+        scale, offset = get_linear_transform_constants(
+            self.data_input_ranges.permute(
+                *torch.arange(self.data_input_ranges.ndim -
+                              1, -1, -1))[0].T,
+            self.data_input_ranges.permute(
+                *torch.arange(self.data_input_ranges.ndim -
+                              1, -1, -1))[1].T,
+            input_range.permute(*torch.arange(input_range.ndim -
+                                              1, -1, -1))[0].T,
+            input_range.permute(*torch.arange(input_range.ndim -
+                                              1, -1, -1))[1].T)
         if scale.unique().shape[0] and offset.unique().shape[0] == 1:
             self.register_buffer("scale", scale.unique())
             self.register_buffer("offset", offset.unique())
@@ -731,14 +711,10 @@ class RNPU(nn.Module):
         torch.Tensor
             Penalty term >=0.
         """
-        if torch.__version__ >= '1.11.0':
-            control_voltages = self.get_control_voltages().permute(
-                *torch.arange(self.get_control_voltages().ndim - 1, -1, -1))
-            control_ranges = self.get_control_ranges().permute(
-                *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))
-        else:
-            control_voltages = self.get_control_voltages().T
-            control_ranges = self.get_control_ranges().T
+        control_voltages = self.get_control_voltages().permute(
+            *torch.arange(self.get_control_voltages().ndim - 1, -1, -1))
+        control_ranges = self.get_control_ranges().permute(
+            *torch.arange(self.get_control_ranges().ndim - 1, -1, -1))
         return torch.sum(
             torch.relu(control_ranges[0] - control_voltages) +
             torch.relu(control_voltages - control_ranges[1]))

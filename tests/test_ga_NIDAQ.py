@@ -3,7 +3,7 @@ import warnings
 import torch
 import brainspy
 from brainspy.algorithms.ga import train, evaluate_population
-from brainspy.processors.dnpu import DNPU
+from brainspy.processors.rnpu import RNPU
 from brainspy.processors.hardware.processor import HardwareProcessor
 from brainspy.utils.pytorch import TorchUtils
 from brainspy.utils.performance.accuracy import zscore_norm
@@ -113,7 +113,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
         )
         try:
@@ -164,7 +164,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloader, criterion, optimizer, configs = self.get_train_parameters()
         dataloaders = [dataloader[0], {}, 100, "invalid type"]
         for d in dataloaders:
@@ -183,7 +183,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
         )
         optimizers = ["invalid type", 100, [1, 2, 3, 4, 5], {}]
@@ -203,7 +203,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
         )
         criterions = ["invalid type", 100, [1, 2, 3, 4, 5], {}]
@@ -223,7 +223,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
         )
         configs = ["invalid type", 100, [1, 2, 3, 4, 5]]
@@ -244,7 +244,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
                 slope_length=configs["waveform"]["slope_length"],
                 plateau_length=configs["waveform"]["plateau_length"],
             )
-            model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+            model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
             dataloaders, criterion, optimizer, configs = self.get_train_parameters(
             )
             inputs, targets = dataloaders[0].dataset[:]
@@ -278,7 +278,7 @@ class GA_Test_NIDAQ(unittest.TestCase):
             slope_length=configs["waveform"]["slope_length"],
             plateau_length=configs["waveform"]["plateau_length"],
         )
-        model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+        model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
         )
         for i in inputs:

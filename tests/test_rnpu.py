@@ -5,7 +5,7 @@ import copy
 import numpy as np
 
 import brainspy
-from brainspy.processors import dnpu
+from brainspy.processors import rnpu
 from brainspy.processors.modules import bn
 from brainspy.utils.pytorch import TorchUtils
 from brainspy.processors.processor import Processor
@@ -14,7 +14,7 @@ from tests.test_utils import is_hardware_fake
 
 class ProcessorTest(unittest.TestCase):
     """
-    Class for testing 'dnpu.py'.
+    Class for testing 'rnpu.py'.
     """
     def __init__(self, *args, **kwargs) -> None:
         super(ProcessorTest, self).__init__(*args, **kwargs)
@@ -53,7 +53,7 @@ class ProcessorTest(unittest.TestCase):
         self.data_input_indices = [[3, 4]]
         self.node = TorchUtils.format(Processor(self.configs, self.info))
         self.model = TorchUtils.format(
-            dnpu.DNPU(self.node, data_input_indices=self.data_input_indices))
+            rnpu.RNPU(self.node, data_input_indices=self.data_input_indices))
 
     # def test_merge_numpy(self):
     #     """
@@ -89,7 +89,7 @@ class ProcessorTest(unittest.TestCase):
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
         except Exception:
             self.fail('Init with vec pass type failed')
@@ -98,7 +98,7 @@ class ProcessorTest(unittest.TestCase):
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices,
                           forward_pass_type='for'))
         except Exception:
@@ -108,49 +108,49 @@ class ProcessorTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices=[2, 3]))
+                rnpu.RNPU(self.node, data_input_indices=[2, 3]))
         del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices=None))
+                rnpu.RNPU(self.node, data_input_indices=None))
         del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices=[]))
+                rnpu.RNPU(self.node, data_input_indices=[]))
         del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices="str"))
+                rnpu.RNPU(self.node, data_input_indices="str"))
             del model
 
         with self.assertRaises(AssertionError):
             model = None
-            model = TorchUtils.format(dnpu.DNPU(None,
+            model = TorchUtils.format(rnpu.RNPU(None,
                                                 data_input_indices="str"))
             del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU("str", data_input_indices="str"))
+                rnpu.RNPU("str", data_input_indices="str"))
             del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices=[[24, 18]]))
+                rnpu.RNPU(self.node, data_input_indices=[[24, 18]]))
             del model
 
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=[[1, 2, 3, 4, 5, 6, 7, 8, 9,
                                                10]]))
             del model
@@ -158,7 +158,7 @@ class ProcessorTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node, data_input_indices=[[1, 2], [1, 1]]))
+                rnpu.RNPU(self.node, data_input_indices=[[1, 2], [1, 1]]))
             del model
 
     def test_electrodes(self):
@@ -180,18 +180,15 @@ class ProcessorTest(unittest.TestCase):
         self.assertEqual(self.model.get_info_dict(), self.model.processor.info)
 
     def test_regularizer(self):
-        ver = torch.__version__
-        torch.__version__ = '1.10.0'
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
             control_voltages = model.get_control_voltages()
             model.set_control_voltages(control_voltages * 1000)
             model.regularizer()
             control_voltages_res1 = model.get_control_voltages()
-            torch.__version__ = ver
             model.set_control_voltages(control_voltages * 1000)
             model.regularizer()
             control_voltages_res2 = model.get_control_voltages()
@@ -200,15 +197,12 @@ class ProcessorTest(unittest.TestCase):
                          control_voltages_res2).all().detach().cpu().item())
         except Exception:
             self.fail('Unable to constraint control voltages')
-        torch.__version__ = ver
 
     def test_forward_for(self):
-        ver = torch.__version__
-        torch.__version__ = '1.10.0'
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=[[0, 3]],
                           forward_pass_type='for'))
             model.add_input_transform([0, 1], strict=True)
@@ -216,7 +210,6 @@ class ProcessorTest(unittest.TestCase):
                 torch.rand((torch.randint(10, 15, (1, 1)).item(),
                             len(self.data_input_indices[0]))))
             res1 = model(x)
-            torch.__version__ = ver
             model.remove_input_transform()
             model.add_input_transform([0, 1], strict=True)
             res2 = model(x)
@@ -227,13 +220,12 @@ class ProcessorTest(unittest.TestCase):
         if model is not None:
             del model
 
-        torch.__version__ = ver
 
     def test_unique_control_ranges_linear_transform(self):
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=[[2, 3]],
                           forward_pass_type='for'))
             model.add_input_transform([0, 1], strict=True)
@@ -248,18 +240,15 @@ class ProcessorTest(unittest.TestCase):
             del model
 
     def test_constraint_control_voltages(self):
-        ver = torch.__version__
-        torch.__version__ = '1.10.0'
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
             control_voltages = model.get_control_voltages()
             model.set_control_voltages(control_voltages * 1000)
             model.constraint_control_voltages()
             control_voltages_res1 = model.get_control_voltages()
-            torch.__version__ = ver
             model.set_control_voltages(control_voltages * 1000)
             model.constraint_control_voltages()
             control_voltages_res2 = model.get_control_voltages()
@@ -268,26 +257,21 @@ class ProcessorTest(unittest.TestCase):
                          control_voltages_res2).all().detach().cpu().item())
         except Exception:
             self.fail('Unable to constraint control voltages')
-        torch.__version__ = ver
 
     def test_sample_controls(self):
-        ver = torch.__version__
-        torch.__version__ = '1.10.0'
         try:
             model = None
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
             TorchUtils.init_seed(0)
             controls1 = model.sample_controls()
-            torch.__version__ = ver
             TorchUtils.init_seed(0)
             controls2 = model.sample_controls()
             self.assertTrue(
                 torch.eq(controls1, controls2).all().detach().cpu().item())
         except Exception:
             self.fail('Unable to constraint control voltages')
-        torch.__version__ = ver
 
     def test_merge_torch(self):
         """
@@ -309,7 +293,7 @@ class ProcessorTest(unittest.TestCase):
         control_voltages.to(TorchUtils.get_device())
         input_indices = [0, 2, 4, 6]
         control_voltage_indices = [7, 5, 3, 1]
-        result = dnpu.merge_electrode_data(
+        result = rnpu.merge_electrode_data(
             input_data=inputs,
             control_data=control_voltages,
             input_data_indices=input_indices,
@@ -340,9 +324,9 @@ class ProcessorTest(unittest.TestCase):
             result_vec = self.model(x)
             self.assertTrue(torch.eq(result_for, result_vec).all())
         except Exception:
-            self.fail("Failed setting forward pass DNPU")
+            self.fail("Failed setting forward pass RNPU")
 
-    def test_forward_pass_for_and_vec_multiple_dnpus(self):
+    def test_forward_pass_for_and_vec_multiple_rnpus(self):
         model = None
         input_indices = torch.randint(
             0, 7, (torch.randint(2, 20, (1, 1)).item(), 2)).detach().cpu()
@@ -351,7 +335,7 @@ class ProcessorTest(unittest.TestCase):
             e for e in input_indices if len(e.unique()) == len(e)
         ]).detach().cpu().tolist()
         model = TorchUtils.format(
-            dnpu.DNPU(self.node, data_input_indices=input_indices))
+            rnpu.RNPU(self.node, data_input_indices=input_indices))
         try:
             x = TorchUtils.format(
                 torch.rand((torch.randint(10, 15, (1, 1)).item(),
@@ -362,7 +346,7 @@ class ProcessorTest(unittest.TestCase):
             result_vec = self.model(x)
             self.assertTrue(torch.eq(result_for, result_vec).all())
         except Exception:
-            self.fail("Failed setting forward pass DNPU")
+            self.fail("Failed setting forward pass RNPU")
         del model
 
     def test_forward_pass(self):
@@ -370,7 +354,7 @@ class ProcessorTest(unittest.TestCase):
             self.model.set_forward_pass("for")
             self.model.set_forward_pass("vec")
         except Exception:
-            self.fail("Failed setting forward pass DNPU")
+            self.fail("Failed setting forward pass RNPU")
 
         with self.assertRaises(AssertionError):
             self.model.set_forward_pass("matrix")
@@ -385,20 +369,20 @@ class ProcessorTest(unittest.TestCase):
         try:
             self.model.get_node_no()
         except Exception:
-            self.fail("Failed calculating DNPU node no")
+            self.fail("Failed calculating RNPU node no")
 
     def test_activ_elec(self):
         try:
             input_data_electrode_no, control_electrode_no = self.model.init_activation_electrode_no(
             )
         except Exception:
-            self.fail("Failed Initializing activation electrode DNPU")
+            self.fail("Failed Initializing activation electrode RNPU")
 
     def test_init_elec_info(self):
         try:
             self.model.init_electrode_info([[0, 2]])
         except Exception:
-            self.fail("Failed Initializing electrode info DNPU")
+            self.fail("Failed Initializing electrode info RNPU")
 
     def test_sample_control(self):
         try:
@@ -411,7 +395,7 @@ class ProcessorTest(unittest.TestCase):
             model = None
 
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
             state_dict = self.node.processor.model.state_dict()
             x = TorchUtils.format(
@@ -427,7 +411,7 @@ class ProcessorTest(unittest.TestCase):
 
             self.assertTrue(torch.eq(res1, res2).all().detach().cpu().item())
         except Exception:
-            self.fail("Failed setting forward pass DNPU in software")
+            self.fail("Failed setting forward pass RNPU in software")
         del model
 
     @unittest.skipUnless(brainspy.__TEST_MODE__ == "HARDWARE_CDAQ"
@@ -440,7 +424,7 @@ class ProcessorTest(unittest.TestCase):
             hw_configs['processor_type'] = 'simulation_debug'
 
             model = TorchUtils.format(
-                dnpu.DNPU(self.node,
+                rnpu.RNPU(self.node,
                           data_input_indices=self.data_input_indices))
             state_dict = self.node.processor.model.state_dict()
             x = TorchUtils.format(
@@ -464,14 +448,14 @@ class ProcessorTest(unittest.TestCase):
 
             self.assertTrue(torch.eq(res1, res3).all().detach().cpu().item())
         except Exception:
-            self.fail("Failed setting forward pass DNPU in hardware")
+            self.fail("Failed setting forward pass RNPU in hardware")
         del model
 
-    def test_dnpu_batch_norm(self):
+    def test_rnpu_batch_norm(self):
         try:
             model = None
             model = TorchUtils.format(
-                bn.DNPUBatchNorm(self.node,
+                bn.RNPUBatchNorm(self.node,
                                  data_input_indices=self.data_input_indices))
             x = TorchUtils.format(
                 torch.rand((torch.randint(10, 15, (1, 1)).item(),

@@ -3,7 +3,7 @@ import warnings
 import torch
 import brainspy
 from brainspy.algorithms.ga import train
-from brainspy.processors.dnpu import DNPU
+from brainspy.processors.rnpu import RNPU
 from brainspy.processors.processor import Processor
 from brainspy.utils.pytorch import TorchUtils
 from brainspy.utils.performance.accuracy import zscore_norm
@@ -16,7 +16,7 @@ from tests.test_utils import get_configs
 
 class GA_Test_CDAQ(unittest.TestCase):
     """
-    Tests for the Genetic Algorithm with a DNPU using a CDAQ driver
+    Tests for the Genetic Algorithm with a RNPU using a CDAQ driver
 
     To run this file, the device has to be connected to a CDAQ setup and
     the device configurations have to be specified depending on the setup.
@@ -122,7 +122,7 @@ class GA_Test_CDAQ(unittest.TestCase):
         configs = self.get_configs()
         hp = None
         hp = Processor(configs, average_plateaus=True)
-        model = DNPU(hp, [[1, 2]])
+        model = RNPU(hp, [[1, 2]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
             model)
         try:
@@ -155,7 +155,7 @@ class GA_Test_CDAQ(unittest.TestCase):
         configs = self.get_configs()
         hp = None
         hp = Processor(configs, average_plateaus=False)
-        model = DNPU(hp, [[1, 2]])
+        model = RNPU(hp, [[1, 2]])
         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
             model)
         try:
@@ -212,7 +212,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #         slope_length=configs["waveform"]["slope_length"],
     #         plateau_length=configs["waveform"]["plateau_length"],
     #     )
-    #     model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #     model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #     dataloader, criterion, optimizer, configs = self.get_train_parameters()
     #     dataloaders = [dataloader[0], {}, 100, "invalid type"]
     #     for d in dataloaders:
@@ -231,7 +231,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #         slope_length=configs["waveform"]["slope_length"],
     #         plateau_length=configs["waveform"]["plateau_length"],
     #     )
-    #     model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #     model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #     dataloaders, criterion, optimizer, configs = self.get_train_parameters(
     #     )
     #     optimizers = ["invalid type", 100, [1, 2, 3, 4, 5], {}]
@@ -251,7 +251,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #         slope_length=configs["waveform"]["slope_length"],
     #         plateau_length=configs["waveform"]["plateau_length"],
     #     )
-    #     model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #     model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #     dataloaders, criterion, optimizer, configs = self.get_train_parameters(
     #     )
     #     criterions = ["invalid type", 100, [1, 2, 3, 4, 5], {}]
@@ -271,7 +271,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #         slope_length=configs["waveform"]["slope_length"],
     #         plateau_length=configs["waveform"]["plateau_length"],
     #     )
-    #     model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #     model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #     dataloaders, criterion, optimizer, configs = self.get_train_parameters(
     #     )
     #     configs = ["invalid type", 100, [1, 2, 3, 4, 5]]
@@ -292,7 +292,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #             slope_length=configs["waveform"]["slope_length"],
     #             plateau_length=configs["waveform"]["plateau_length"],
     #         )
-    #         model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #         model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #         dataloaders, criterion, optimizer, configs = self.get_train_parameters(
     #         )
     #         inputs, targets = dataloaders[0].dataset[:]
@@ -326,7 +326,7 @@ class GA_Test_CDAQ(unittest.TestCase):
     #         slope_length=configs["waveform"]["slope_length"],
     #         plateau_length=configs["waveform"]["plateau_length"],
     #     )
-    #     model = DNPU(hp, [[1, 2], [1, 3], [3, 4]])
+    #     model = RNPU(hp, [[1, 2], [1, 3], [3, 4]])
     #     dataloaders, criterion, optimizer, configs = self.get_train_parameters(
     #     )
     #     for i in inputs:
