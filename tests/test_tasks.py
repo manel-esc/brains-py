@@ -124,7 +124,7 @@ class Tasks_Test(unittest.TestCase):
     #     else:
     #         self.assertIsNotNone(tasks.activation_channel_names)
     #         self.assertIsNotNone(tasks.readout_channel_names)
-    #         self.assertEquals(len(tasks.voltage_ranges), 7)
+    #         self.assertEqual(len(tasks.voltage_ranges), 7)
     #         self.assertIsNotNone(tasks.devices)
     #     if tasks is not None:
     #         tasks.close_tasks()

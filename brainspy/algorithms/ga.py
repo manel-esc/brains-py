@@ -444,7 +444,7 @@ def train(model: torch.nn.Module,
     model_raw.pt: This file is only saved when the model is not hardware (simulation).
     The file is an exact copy of the model after the end of the training process.
     It can be loaded directly as an instance of the model using:
-    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     training_data.pickle: A pytorch picle which contains the following keys:
     - epochs: int
     Number of epochs used for training the model
@@ -464,7 +464,7 @@ def train(model: torch.nn.Module,
     best_model_raw.pt: This file is only saved when the model is not hardware (simulation). The file is an exact
     copy of the model when it got the best validation results. It can be loaded directly as an instance of the
     model using:
-    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt').
+    my_model_instance_at_best_val_results = torch.load('best_model_raw.pt', weights_only=False) (only for files you trust; PyTorch >= 2.6 needs weights_only=False to load a whole model).
     best_training_data.pickle: A pytorch picle which contains the following keys:
     - epoch: int
     Epoch at which the model with best validation loss was found.
