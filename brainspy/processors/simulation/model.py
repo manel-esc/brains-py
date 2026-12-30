@@ -9,7 +9,7 @@ from torch import nn
 
 class NeuralNetworkModel(nn.Module):
     """
-    A class for predicting the raw input/output relationship of a DNPU hardware device
+    A class for predicting the raw input/output relationship of a RNPU hardware device
     with a neural network model. It consists of a custom length fully connected layer.
     """
     def __init__(self, model_structure: dict):

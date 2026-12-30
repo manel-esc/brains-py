@@ -15,14 +15,14 @@ def get_accuracy(inputs, targets, configs=None, node=None):
     """
     To calculate the accuracy of the device on a binary classification task. Binary classification
     is the task of classifying the elements of a set into groups on the basis of a classification
-    rule. This function helps finding a binary threshold for separating the output of a DNPU or
-    DNPU architecture, and assigns a True/False label to the output depending on whether if the
+    rule. This function helps finding a binary threshold for separating the output of a RNPU or
+    RNPU architecture, and assigns a True/False label to the output depending on whether if the
     signal is above or below the discovered threshold. In this way, this function helps calculating
     the number of correctly classified binary targets out of the total number of targets, for a
     given dataset.
 
     To calculate the accuracy, a perceptron is trained using binary cross entropy on the output of
-    the DNPU or DNPU architecture for the training dataset. The model trained consists of a single
+    the RNPU or RNPU architecture for the training dataset. The model trained consists of a single
     linear layer, where the sigmoid of the perceptron is included in the binary cross entropy loss
     function. For calculating the accuracy of the test and validation datasets, the already trained
     perceptron is passed to the function, and the method calculates the accuracy based on that.
@@ -32,13 +32,13 @@ def get_accuracy(inputs, targets, configs=None, node=None):
 
     The specific method for calculating the accuracy is:
 
-    1. Normalises the input data (which is the output data of the DNPU or DNPU architecture)
+    1. Normalises the input data (which is the output data of the RNPU or RNPU architecture)
 
-    2. (Optional) Train a perceptron, only needed when using the normalised output of the DNPU
-    or DNPU architecture corresponding to the training dataset of a particular task. To use
+    2. (Optional) Train a perceptron, only needed when using the normalised output of the RNPU
+    or RNPU architecture corresponding to the training dataset of a particular task. To use
     it leave the option node=None.
 
-    3. Pass the normalised output of the DNPU or DNPU architecture through the trained
+    3. Pass the normalised output of the RNPU or RNPU architecture through the trained
     perceptron, and compare the output against the binary targets. This comparison is used
     to calculate the accuracy of the solution.
     
@@ -51,7 +51,7 @@ def get_accuracy(inputs, targets, configs=None, node=None):
     Parameters
     ----------
     inputs : torch.Tensor
-        The inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+        The inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
         architectures that you want to evaluate the accuracy against. Only input tensors
         with a single dimension are supported with the default node.
 
@@ -180,7 +180,7 @@ def init_results(inputs, targets, configs):
     Parameters
     ----------
     inputs : torch.Tensor
-        The inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+        The inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
         architectures that you want to evaluate the accuracy against.
 
     targets : torch.Tensor
@@ -225,7 +225,7 @@ def zscore_norm(inputs, eps=1e-5):
     Parameters
     ----------
     inputs : torch.Tensor
-        The inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+        The inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
         architectures that you want to evaluate the accuracy against.
     eps : int , optional
         Value of epsilon. (default: 1e-5)
@@ -270,7 +270,7 @@ def train_perceptron(
         Number of epochs.
 
     dataloader : torch.utils.data.DataLoader
-        The normalised output from the DNPU or DNPU architecture, already in a dataloader format.
+        The normalised output from the RNPU or RNPU architecture, already in a dataloader format.
 
     optimizer : torch.optim.Optimizer
         Optimization algorithm. (default: torch.optim.Adam)
@@ -332,12 +332,12 @@ def train_perceptron(
 def evaluate_accuracy(inputs, targets, node):
     """
     To evaluate the accuracy of the Perceptron algorithm on the input data ( which is the outut of
-    the DNPU or DNPU architecture ) based on the inputs and target values provided.
-    The accuarcy is evaluated by passing the normalised output of the DNPU or DNPU architecture
+    the RNPU or RNPU architecture ) based on the inputs and target values provided.
+    The accuarcy is evaluated by passing the normalised output of the RNPU or RNPU architecture
     through the trained perceptron, and compare the output against the binary targets
 
     inputs : torch.Tensor
-        The inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+        The inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
         architectures that you want to evaluate the accuracy against.
 
     targets : torch.Tensor
@@ -369,14 +369,14 @@ def get_default_node_configs():
     Returns
     -------
     Dictionary containin the configurations of the perceptron to calculate the accuracy 
-    on the input data (which is the output of the DNU or DNPU architecture). The dictionary
+    on the input data (which is the output of the DNU or RNPU architecture). The dictionary
     contains the following keys:
 
     1. epochs : int
     Number of epochs.
 
     2. dataloader : torch.utils.data.Dataloader
-    The normalised output from the DNPU or DNPU architecture, already in a dataloader
+    The normalised output from the RNPU or RNPU architecture, already in a dataloader
     format.
 
     3. optimizer : torch.optim.Optimizer

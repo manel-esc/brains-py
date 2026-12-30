@@ -27,7 +27,7 @@ def get_data(results, batch_size):
         It has the following keys:
 
         inputs : torch.Tensor
-            The inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+            The inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
             architectures that you want to evaluate the accuracy against.
         norm_inputs : torch.Tensor
             Standard normal distribution of the input data. To calculate this, the
@@ -84,7 +84,7 @@ class PerceptronDataset(Dataset):
         Parameters
         ----------
         inputs : torch.Tensor
-            the inputs to the perceptron algorithm, which are the outputs of the DNPU or DNPU
+            the inputs to the perceptron algorithm, which are the outputs of the RNPU or RNPU
             architectures that you want to evaluate the accuracy against
         targets : torch.Tensor
             binary targets against which the outuut of the perceptron algorithm is compared

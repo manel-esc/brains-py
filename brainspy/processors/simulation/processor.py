@@ -19,10 +19,10 @@ class SurrogateModel(nn.Module):
     """
     A class that consists of an instance of
     brainspy.processors.simulation.model.NeuralNetworkModel which
-    maps the raw input/output relationships of a hardware DNPU. It adds the
+    maps the raw input/output relationships of a hardware RNPU. It adds the
     following effects to the output: amplification correction, output clipping,
     and noise. The aim of these effects is to obtain a closer output to that
-    of the setup in which the hardware DNPU is being measured.
+    of the setup in which the hardware RNPU is being measured.
     The different effects are explained in their respective methods.
 
     The effects need to be set after creating a SurrogateModel, this is

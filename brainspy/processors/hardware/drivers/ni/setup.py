@@ -26,7 +26,7 @@ devices.
 max_ramping_time_seconds : int
 This is an internal flag used to control that devices do
 not exceed this time threshold, as steep rampings can can
-damage DNPU devices. It will only apply to the CDAQ to
+damage RNPU devices. It will only apply to the CDAQ to
 NIDAQ setup.
 
 2. SYNCHRONISATION_VALUE: It determines the time that will be taken to do the synchronisation
@@ -39,7 +39,7 @@ than 0.02
 max_ramping_time_seconds : int
 This is an internal flag used to control that devices do
 not exceed this time threshold, as steep rampings can can
-damage DNPU devices. It will apply to any CDAQ to CDAQ
+damage RNPU devices. It will apply to any CDAQ to CDAQ
 setups, with or without real-time rack.
 
 """
@@ -76,7 +76,7 @@ class NationalInstrumentsSetup:
             follows:
 
             1. inverted_output : bool
-            True if inversion should be applied to the output of the DNPU, else False.
+            True if inversion should be applied to the output of the RNPU, else False.
 
             2. amplification: float
             The output current (nA) of the device is converted by the readout hardware to
@@ -92,8 +92,8 @@ class NationalInstrumentsSetup:
 
             3. instruments_setup:
             3.1 multiple_devices: boolean
-            False will initialise the drivers to read from a single hardware DNPU.
-            True, will enable to read from more than one DNPU device at the same time.
+            False will initialise the drivers to read from a single hardware RNPU.
+            True, will enable to read from more than one RNPU device at the same time.
 
             3.2 activation_instrument: str
             Name of the activation instrument as observed in the NI Max software.
@@ -106,7 +106,7 @@ class NationalInstrumentsSetup:
             3.4 activation_channels: list
             Channels through which voltages will be sent for activating the device
             (both data inputs and control voltage electrodes). The channels can be
-            checked in the schematic of the DNPU device.
+            checked in the schematic of the RNPU device.
             E.g., [8,10,13,11,7,12,14]
 
             3.5 activation_voltage_ranges: list
@@ -124,7 +124,7 @@ class NationalInstrumentsSetup:
 
             3.8 readout_channels: [2] list
             Channels for reading the output current values. The channels can be checked
-            in the schematic of the DNPU device.
+            in the schematic of the RNPU device.
 
             3.9 trigger_source: str
             For synchronisation purposes, sending data for the activation voltages on
@@ -368,7 +368,7 @@ class NationalInstrumentsSetup:
 
     def process_output_data(self, data):
         """
-        Processes the output data. Also the PCB connected to the DNPU hardware does a
+        Processes the output data. Also the PCB connected to the RNPU hardware does a
         uses an operational amplifier to amplify the current, and transforms the current
         into voltage to do the reading. For this, the output gets amplified. An amplification
         correction factor is applied in software, in order to obtain the real current value again.
@@ -442,7 +442,7 @@ class NationalInstrumentsSetup:
             Input data to be sent to the device.
             The data should have a shape of: (device_input_channel_no, data_point_no)
             Where device_input_channel_no is typically the number of activation
-            electrodes of the DNPU.
+            electrodes of the RNPU.
 
         Returns
         -------
@@ -584,7 +584,7 @@ class NationalInstrumentsSetup:
     def _read_data(self, y):
         """
         Perfoms a series of security checks to the data, initialises the NI Tasks, and sends the
-        data to the DNPU hardware. Returns the raw value obtained from the readout of the setup.
+        data to the RNPU hardware. Returns the raw value obtained from the readout of the setup.
 
         Parameters
         -----------
@@ -592,7 +592,7 @@ class NationalInstrumentsSetup:
             Input data matrix to be sent to the device.
             The data should have a shape of: (device_input_channel_no, data_point_no)
             Where device_input_channel_no is typically the number of activation
-            electrodes of the DNPU.
+            electrodes of the RNPU.
         Returns
         --------
         np.array

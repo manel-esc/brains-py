@@ -3,10 +3,10 @@ This file contains drivers to handle nidaqmx.Tasks on different environments, th
 National Instrument racks or National Instrument real-time racks.
 
 Both drivers work seamlessly, they declare the following nidaqmx.Task instances:
-1. activation_task: It handles sending signals to the (DNPU) device through electrodes
+1. activation_task: It handles sending signals to the (RNPU) device through electrodes
 declared as activation electrodes.
 
-2. readout_task: It handles reading signlas comming out from the (DNPU) device from
+2. readout_task: It handles reading signlas comming out from the (RNPU) device from
 electrodes declared as readout electrodes.
 
 Both nidaqmx.Task instances will declare a channel per electrode, and in the case of the cdaq
@@ -37,10 +37,10 @@ class IOTasksManager:
         """
         It declares the following nidaqmx.Task instances:
 
-        1. activation_task: It handles sending signals to the (DNPU) device through electrodes
+        1. activation_task: It handles sending signals to the (RNPU) device through electrodes
         declared as activation electrodes.
 
-        2. readout_task: It handles reading signlas comming out from the (DNPU) device from
+        2. readout_task: It handles reading signlas comming out from the (RNPU) device from
         electrodes declared as readout electrodes.
 
         Both nidaqmx.Task instances will declare a channel per electrode, and in the case of the
@@ -470,8 +470,8 @@ class IOTasksManager:
             3. instruments_setup:
             
             3.1 multiple_devices: boolean
-            False will initialise the drivers to read from a single hardware DNPU.
-            True, will enable to read from more than one DNPU device at the same time.
+            False will initialise the drivers to read from a single hardware RNPU.
+            True, will enable to read from more than one RNPU device at the same time.
 
             3.2 activation_instrument: str
             Name of the activation instrument as observed in the NI Max software.
@@ -480,7 +480,7 @@ class IOTasksManager:
             3.3 activation_channels: list
             Channels through which voltages will be sent for activating the device
             (both data inputs and control voltage electrodes). The channels can be
-            checked in the schematic of the DNPU device.
+            checked in the schematic of the RNPU device.
             E.g., [8,10,13,11,7,12,14]
 
             3.4 activation_voltage_ranges: list
@@ -494,7 +494,7 @@ class IOTasksManager:
 
             3.6 readout_channels: [2] list
             Channels for reading the output current values.
-            The channels can be checked in the schematic of the DNPU device.
+            The channels can be checked in the schematic of the RNPU device.
 
             3.7 trigger_source: str
             For synchronisation purposes, sending data for the activation voltages on

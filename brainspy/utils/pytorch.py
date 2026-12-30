@@ -68,7 +68,7 @@ class TorchUtils:
         consistent accelerator type and data type. If an exisiting torch tensor is provided,
         the function enables setting the data type and device consistently for all torch tensors.
         For devices with more than one GPU, if an instance of an nn.Module is provided, for example
-        CustomModel,DNPU or Processor, this function helps to distribute the model.
+        CustomModel,RNPU or Processor, this function helps to distribute the model.
 
         Parameters
         ----------

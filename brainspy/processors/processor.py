@@ -426,7 +426,7 @@ def get_electrode_info(configs):
     """
     electrode_info = {}
     assert not configs['driver']['instruments_setup'][
-        'multiple_devices'], "A single processor does not support multiple DNPUs."
+        'multiple_devices'], "A single processor does not support multiple RNPUs."
     activation_electrode_no = len(
         configs['driver']['instruments_setup']['activation_channels'])
     readout_electrode_no = len(

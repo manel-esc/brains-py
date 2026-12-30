@@ -1,6 +1,6 @@
 """
 This module is part of the utils of brains-py helps managing
-the waveforms of the signals sent to and received by the hardware DNPUs.
+the waveforms of the signals sent to and received by the hardware RNPUs.
 
 Data can exist in 3 forms:
 -points (e.g. (1, 2, 3))
@@ -12,7 +12,7 @@ in the case above 3 and 3 respectively. There are methods in this module
 that define the transformations between these three forms.
 
 The goal of the waveform representation of data is so that it can be applied
-to DNPUs without sudden changes in input, so that the hardware is not damaged.
+to RNPUs without sudden changes in input, so that the hardware is not damaged.
 """
 from typing import Union, Tuple, List
 
@@ -25,7 +25,7 @@ from brainspy.utils.pytorch import TorchUtils
 class WaveformManager:
     """
     This class helps managing the waveforms of the signals sent to and
-    received by the hardware DNPUs (Dopant Network Processing Units).
+    received by the hardware RNPUs (Reconfigurable Nonlinear Processing Units).
 
     The waveform represents a set of points. Each of the points is represented
     with a slope, a plateau and another slope. The first slope is a line that

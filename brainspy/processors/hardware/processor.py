@@ -19,7 +19,7 @@ class HardwareProcessor(nn.Module):
     class creates the slopes to the data, in form of pytorch Tensors, and transforms it to numpy
     arrays before sending it to the driver.It transforms the obtained readout result back to pytorch
     Tensors, and removes the created rampings. The input and output Tensors have the same length.
-    The drivers can establish a connection (for a single, or multiple hardware DNPUs) with one of
+    The drivers can establish a connection (for a single, or multiple hardware RNPUs) with one of
     the following National Instruments measurement devices:
     1. CDAQ-to-NiDAQ
     2. CDAQ-to-CDAQ
@@ -49,7 +49,7 @@ class HardwareProcessor(nn.Module):
         If the instruments configs are provided as a dict, the configs should have the following keys:
 
         1. inverted_output : bool
-        True if inversion should be applied to the output of the DNPU, else False.
+        True if inversion should be applied to the output of the RNPU, else False.
 
         2. amplification: float
         The output current (nA) of the device is converted by the readout hardware to
@@ -95,8 +95,8 @@ class HardwareProcessor(nn.Module):
 
         3. instruments_setup:
         3.1 multiple_devices: boolean
-        False will initialise the drivers to read from a single hardware DNPU.
-        True, will enable to read from more than one DNPU device at the same time.
+        False will initialise the drivers to read from a single hardware RNPU.
+        True, will enable to read from more than one RNPU device at the same time.
 
         3.2 activation_instrument: str
         Name of the activation instrument as observed in the NI Max software.
@@ -109,7 +109,7 @@ class HardwareProcessor(nn.Module):
         3.4 activation_channels: list
         Channels through which voltages will be sent for activating the device
         (both data inputs and control voltage electrodes). The channels can be
-        checked in the schematic of the DNPU device.
+        checked in the schematic of the RNPU device.
         E.g., [8,10,13,11,7,12,14]
 
         3.5 activation_voltage_ranges: list
@@ -127,7 +127,7 @@ class HardwareProcessor(nn.Module):
 
         3.8 readout_channels: [2] list
         Channels for reading the output current values.
-        The channels can be checked in the schematic of the DNPU device.
+        The channels can be checked in the schematic of the RNPU device.
 
         3.9 trigger_source: str
         For synchronisation purposes, sending data for the activation voltages on
@@ -183,14 +183,14 @@ class HardwareProcessor(nn.Module):
     def forward(self, x):
         """
         The forward function sends the data through the driver and returns the information from
-        hardware DNPUs. It receives an input pytorch Tensor, where points are represented in
+        hardware RNPUs. It receives an input pytorch Tensor, where points are represented in
         plateaus. Then, it generates according rampings to the plateaus to obtain a waveform,
         translates the result into a numpy array and sends the data to the driver. The resulting
-        response from the DNPU hardware is then converted back to a pytorch tensor, and the
+        response from the RNPU hardware is then converted back to a pytorch tensor, and the
         rampings, where the results of the rampings are filtered out. The output pytorch Tensor
         will have the same length as the input pytorch Tensor.
         The purpose of this class is to compatibility of the the model with Pytorch, and make
-        possible to seamlessly exchange simulations of DNPUs with real hardware.
+        possible to seamlessly exchange simulations of RNPUs with real hardware.
         There is an additon of slopes to the data in this model. The data in pytorch is represented
         in the form of plateaus.
 

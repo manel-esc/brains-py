@@ -1,7 +1,7 @@
 """
 This file contains a set of functions that are used to initialise the channels used to
 specify the connection between the National Instrument devices and the electrodes of
-DNPU hardware devices. It supports to declare channels for one or more DNPU hardware
+RNPU hardware devices. It supports to declare channels for one or more RNPU hardware
 devices simultaneously.
 """
 import numpy as np
@@ -11,7 +11,7 @@ def init_channel_data(configs):
     """
     It creates a single array of voltage ranges, as defined in the activation_voltage_ranges
     flag of the driver's configs files. It is meant for cases where the PCB supports writing
-    to more than one DNPU hardware device simultaneously, in order to concatenate all input
+    to more than one RNPU hardware device simultaneously, in order to concatenate all input
     voltage ranges for all activation electrodes into a single numpy array.
 
     Parameters
@@ -22,7 +22,7 @@ def init_channel_data(configs):
         1. instruments_setup:
         1.1 multiple_devices: boolean
         Whether if the configurations contain the configurations of reading from a
-        single DNPU hardware device or multiple DNPU hardware devices.
+        single RNPU hardware device or multiple RNPU hardware devices.
 
         1.2 trigger_source: str
         For synchronisation purposes, sending data for the activation voltages on one NI
@@ -38,43 +38,43 @@ def init_channel_data(configs):
 
         A.1 activation_instrument: str
         The name of the National Instument device used for writing the data into the
-        activation electrodes of the hardware DNPU device.
+        activation electrodes of the hardware RNPU device.
         (e.g., cDAQ1Mod2)
 
         A.2 activation_channels: list
         A list containing the physical ao channels of the National Instrument device
         that will be used for writing the data into the activation electrodes of the
-        hardware DNPU device. (e.g., [6,0,7,5,2,4,3])
+        hardware RNPU device. (e.g., [6,0,7,5,2,4,3])
 
         A.3 activation_voltage_ranges: list
         The maximum and minimum voltage values that the National Instrument device
         will be allowed to sent through the activation electrodes of a particular
-        DNPU hardware device. The shape is (activation_electrode_no,2) where the
+        RNPU hardware device. The shape is (activation_electrode_no,2) where the
         second dimension stands for minimum and maximum of the range, respectively.
         E.g,:
         [[-1.2,0.7],[-1.2,0.7],[-1.2,0.7],[-1.2,0.7],[-1.2,0.7],[-1.2,0.7],[-1.2,0.7]]
 
         A.4 activation_channel_mask: list
         A list of zeroes and ones, representing each of the channels that go to the
-        activationelectrodes of a particular DNPU. The list should have a length of
+        activationelectrodes of a particular RNPU. The list should have a length of
         (activation_electrode_no). Each zero in the list will be a deactivated
         channel, each one in the list will be an activated channel.
         E.g., [0,0,0,0,0,0,0]
 
         A.5 readout_instrument: str
         Name of the instrument that is used for reading the output of a hardware
-        DNPU. E.g., cDAQ1Mod4
+        RNPU. E.g., cDAQ1Mod4
 
         A.6 readout_channels: list
         List of physical channels of the National Instruments device from which the
-        output of a hardware DNPU will be read. The length of the list is the same
+        output of a hardware RNPU will be read. The length of the list is the same
         as the number of readout electrodes.
 
         
         B. If the attribute multiple_devices is set to True, the same keys as above need to be
         encapsulated on a previous dictionary level.
         This can be repeated for more than one device, as follows. E.g., in a .yaml format,
-        the configurations for two different DNPU hardware devices (A and B) can be
+        the configurations for two different RNPU hardware devices (A and B) can be
         declared as follows:
         
         >>> multiple_devices: True
@@ -99,8 +99,8 @@ def init_channel_data(configs):
     Returns
     -------
     result: np.array
-        A numpy array with the concatenation of several voltage ranges from more than one DNPU
-        hardware device, in cases where the PCB supports writing to more than one DNPU hardware
+        A numpy array with the concatenation of several voltage ranges from more than one RNPU
+        hardware device, in cases where the PCB supports writing to more than one RNPU hardware
         device simultaneously.
     """
     type_check(configs)
@@ -266,8 +266,8 @@ def type_check(configs):
 def is_device_name(key):
     """
     Checks if a configuration key from the instruments_setup configuration dictionary
-    contains the name of a DNPU device, in the case of having a PCB with multiple
-    DNPU devices (multiple_devices = True).
+    contains the name of a RNPU device, in the case of having a PCB with multiple
+    RNPU devices (multiple_devices = True).
 
     Args:
         key (str): Configuration key to be checked against being a device name.
@@ -285,20 +285,20 @@ def concatenate_voltage_ranges(voltage_ranges: Union[list, np.ndarray]):
     """
     It creates a single array of voltage ranges, as defined in the activation_voltage_ranges
     flag of the driver's configs files. It is meant for cases where the PCB supports writing
-    to more than one DNPU hardware device simultaneously, in order to concatenate all input
+    to more than one RNPU hardware device simultaneously, in order to concatenate all input
     voltage ranges for all activation electrodes into a single numpy array.
 
     Parameters
     ----------
     voltage_ranges: np.array or list
         The maximum and minimum voltage values that the National Instrument device will be allowed
-        to send through the activation electrodes of a particular DNPU hardware device.
+        to send through the activation electrodes of a particular RNPU hardware device.
 
     Returns
     -------
     result: np.array # or list
-        A numpy array with the concatenation of several voltage ranges from more than one DNPU
-        hardware device, in cases where the PCB supports writing to more than one DNPU hardware
+        A numpy array with the concatenation of several voltage ranges from more than one RNPU
+        hardware device, in cases where the PCB supports writing to more than one RNPU hardware
         device simultaneously.
     """
     assert type(voltage_ranges) == np.ndarray or type(
@@ -315,8 +315,8 @@ def concatenate_voltage_ranges(voltage_ranges: Union[list, np.ndarray]):
 def init_activation_channels(configs, activation_channel_list=[]):
     """
     Method to retrieve all the activation channel lists from more than one
-    hardware DNPU devices, in cases where the PCB supports writing to
-    more than one DNPU hardware device simultaneously.
+    hardware RNPU devices, in cases where the PCB supports writing to
+    more than one RNPU hardware device simultaneously.
 
     Parameters
     ----------
@@ -324,11 +324,11 @@ def init_activation_channels(configs, activation_channel_list=[]):
         Configurations of the driver. There is only one key needed to operate this function:
         1. activation_channels: list
         List of physical channels of the National Instruments device from which the input of a
-        hardware DNPU will be read. The length of the list is the same as the number of
+        hardware RNPU will be read. The length of the list is the same as the number of
         activation electrodes.
 
         2. activation_instrument: str
-        Name of the instrument that is used for writing the input of a hardware DNPU.
+        Name of the instrument that is used for writing the input of a hardware RNPU.
 
     Returns
     -------
@@ -346,8 +346,8 @@ def init_activation_channels(configs, activation_channel_list=[]):
 def init_readout_channels(configs: dict, readout_channel_list: list = []):
     """
     Method to retrieve all the readout channel lists from more than one
-    hardware DNPU devices, in cases where the PCB supports reading from
-    more than one DNPU hardware device simultaneously.
+    hardware RNPU devices, in cases where the PCB supports reading from
+    more than one RNPU hardware device simultaneously.
 
     Parameters
     ----------
@@ -356,11 +356,11 @@ def init_readout_channels(configs: dict, readout_channel_list: list = []):
 
         1. readout_channels: list
         List of physical channels of the National Instruments device from which the output of a
-        hardware DNPU will be read. The length of the list is the same as the number of readout
+        hardware RNPU will be read. The length of the list is the same as the number of readout
         electrodes.
 
         2. readout_instrument: str
-        Name of the instrument that is used for reading the output of a hardware DNPU.
+        Name of the instrument that is used for reading the output of a hardware RNPU.
 
     Returns
     -------
@@ -380,18 +380,18 @@ def get_mask(configs: dict):
     This method retrieves a list of the masks for the channels from a configuration dictionary
     and transforms it into a numpy array. If the key does not exist in the dictionary returns
     None. The mask is used to deactivate some of the channels in PCBs that support reading from
-    more than one DNPU hardware device simultaneously.
+    more than one RNPU hardware device simultaneously.
 
     Parameters
     ----------
     configs: Configurations of the driver. There is only one key needed to operate in this function:
         1. activation_channel_mask: Optional[list]
         A list of zeroes and ones, representing each of the channels that go to the activation
-        electrodes of a particular DNPU. The list should have a length of
+        electrodes of a particular RNPU. The list should have a length of
         (activation_electrode_no). Each zero in the list will be a deactivated channel, each one
         in the list will be an activated channel.
         
-        E.g., for an 8 electrode hardware DNPU with 7 activation electrodes:
+        E.g., for an 8 electrode hardware RNPU with 7 activation electrodes:
         activation_channel_mask = [0,1,1,1,1,1,1] will act as if the first electrode does
         not exist.
 
